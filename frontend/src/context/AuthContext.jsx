@@ -34,14 +34,25 @@ export const AuthProvider = ({ children }) => {
     refreshUser();
   }, []);
 
-  const login = async (email, password) => {
-    const res = await api.auth.login({ email, password });
+  const login = async (email, password, turnstileToken) => {
+    const res = await api.auth.login({ email, password, turnstileToken });
     if (res.success && res.token && res.user) {
       localStorage.setItem('pakproperty_token', res.token);
       setToken(res.token);
       setUser(res.user);
     } else {
       throw new Error(res.message || 'Login failed');
+    }
+  };
+
+  const googleLogin = async (credential, turnstileToken) => {
+    const res = await api.auth.googleLogin({ credential, turnstileToken });
+    if (res.success && res.token && res.user) {
+      localStorage.setItem('pakproperty_token', res.token);
+      setToken(res.token);
+      setUser(res.user);
+    } else {
+      throw new Error(res.message || 'Google sign-in failed');
     }
   };
 
@@ -69,6 +80,7 @@ export const AuthProvider = ({ children }) => {
         token,
         isLoading,
         login,
+        googleLogin,
         register,
         logout,
         refreshUser,

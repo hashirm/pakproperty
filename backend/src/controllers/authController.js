@@ -1,6 +1,8 @@
+import crypto from 'crypto';
 import { User } from '../models/User.js';
 import { Agent } from '../models/Agent.js';
 import { generateToken } from '../middleware/auth.js';
+import { verifyTurnstileToken } from '../utils/turnstile.js';
 
 export const register = async (req, res) => {
   try {
@@ -72,7 +74,13 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, turnstileToken } = req.body;
+
+    const turnstileCheck = await verifyTurnstileToken(turnstileToken, req.ip);
+    if (!turnstileCheck.success) {
+      res.status(400).json({ success: false, message: turnstileCheck.message });
+      return;
+    }
 
     if (!email || !password) {
       res.status(400).json({ success: false, message: 'Please provide both email and password.' });
@@ -116,6 +124,118 @@ export const login = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message || 'Login failed.' });
+  }
+};
+
+export const googleLogin = async (req, res) => {
+  try {
+    const { credential, turnstileToken } = req.body || {};
+
+    const turnstileCheck = await verifyTurnstileToken(turnstileToken, req.ip);
+    if (!turnstileCheck.success) {
+      res.status(400).json({ success: false, message: turnstileCheck.message });
+      return;
+    }
+
+    if (!credential || typeof credential !== 'string') {
+      res.status(400).json({ success: false, message: 'Google credential token is required.' });
+      return;
+    }
+
+    const expectedClientId = process.env.GOOGLE_CLIENT_ID;
+    if (!expectedClientId) {
+      res.status(503).json({
+        success: false,
+        message: 'Google Sign-In is not configured on the server yet (missing GOOGLE_CLIENT_ID).',
+      });
+      return;
+    }
+
+    // Verify Google ID token with Google's tokeninfo endpoint
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    const payload = await verifyRes.json();
+
+    if (!verifyRes.ok || !payload || !payload.email) {
+      res.status(401).json({ success: false, message: 'Invalid or expired Google sign-in token.' });
+      return;
+    }
+
+    if (payload.aud !== expectedClientId) {
+      res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
+      return;
+    }
+
+    if (payload.email_verified !== 'true' && payload.email_verified !== true) {
+      res.status(401).json({ success: false, message: 'Your Google email address is not verified.' });
+      return;
+    }
+
+    const email = payload.email.toLowerCase();
+    const googleId = payload.sub;
+    const name = payload.name || email.split('@')[0];
+    const picture = payload.picture || '';
+
+    let user = await User.findOne({ $or: [{ googleId }, { email }] });
+
+    if (!user) {
+      const randomPassword = crypto.randomBytes(24).toString('hex');
+      user = await User.create({
+        name,
+        email,
+        password: randomPassword,
+        phone: '',
+        whatsapp: '',
+        role: 'buyer',
+        avatar: picture,
+        isVerified: true,
+        googleId,
+        authProvider: 'google',
+      });
+    } else {
+      let dirty = false;
+      if (!user.googleId) {
+        user.googleId = googleId;
+        dirty = true;
+      }
+      if (!user.avatar && picture) {
+        user.avatar = picture;
+        dirty = true;
+      }
+      if (!user.isVerified) {
+        user.isVerified = true;
+        dirty = true;
+      }
+      if (dirty) await user.save();
+    }
+
+    const token = generateToken(user);
+
+    let agent = null;
+    if (user.role === 'agent') {
+      agent = await Agent.findOne({ user: user._id });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Signed in with Google successfully!',
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        whatsapp: user.whatsapp,
+        role: user.role,
+        avatar: user.avatar,
+        isVerified: user.isVerified,
+        agent,
+      },
+    });
+  } catch (error) {
+    console.error('Google login error:', error);
+    res.status(500).json({ success: false, message: error.message || 'Google sign-in failed.' });
   }
 };
 

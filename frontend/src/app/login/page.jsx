@@ -6,14 +6,18 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Lock, Mail, Loader2, Sparkles } from 'lucide-react';
 import { BrandMark } from '@/components/layout/BrandLogo';
+import { TurnstileWidget } from '@/components/auth/TurnstileWidget';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { toast } from 'sonner';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, googleLogin } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -23,13 +27,35 @@ export default function LoginPage() {
       return;
     }
 
+    if (!turnstileToken) {
+      toast.error('Please complete the Cloudflare human verification first.');
+      return;
+    }
+
     try {
       setIsLoading(true);
-      await login(email, password);
+      await login(email, password, turnstileToken);
       toast.success('Welcome back! Signed in successfully.');
       router.push('/dashboard');
     } catch (err) {
       toast.error(err.message || 'Login failed. Please check your credentials.');
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleCredential = async (credential) => {
+    try {
+      setIsLoading(true);
+      await googleLogin(credential, turnstileToken);
+      toast.success('Signed in with Google successfully!');
+      router.push('/dashboard');
+    } catch (err) {
+      toast.error(err.message || 'Google sign-in failed.');
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
     } finally {
       setIsLoading(false);
     }
@@ -43,7 +69,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-3xl border border-slate-200 shadow-xl">
+      <div className="max-w-md w-full space-y-6 bg-white p-8 rounded-3xl border border-slate-200 shadow-xl">
         <div className="text-center">
           <Link href="/" className="inline-flex items-center gap-2 mb-4" aria-label="LandMarkPK Home">
             <BrandMark className="w-12 h-12 drop-shadow-md" />
@@ -54,6 +80,21 @@ export default function LoginPage() {
           <p className="text-xs text-slate-500 mt-1">
             Access your property dashboard, listings, and inquiries
           </p>
+        </div>
+
+        {/* Continue with Google */}
+        <GoogleSignInButton onCredential={handleGoogleCredential} disabled={isLoading} />
+
+        {/* Divider */}
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-slate-200" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="px-3 bg-white text-slate-400 font-semibold uppercase tracking-wider">
+              or sign in with email
+            </span>
+          </div>
         </div>
 
         {/* Demo Fast-Login Selector */}
@@ -131,9 +172,16 @@ export default function LoginPage() {
             </div>
           </div>
 
+          {/* Cloudflare Turnstile Human Verification */}
+          <TurnstileWidget
+            onVerify={(token) => setTurnstileToken(token)}
+            onExpire={() => setTurnstileToken('')}
+            resetKey={turnstileResetKey}
+          />
+
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || !turnstileToken}
             className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-emerald-600/30 transition transform active:scale-98 disabled:opacity-50"
           >
             {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <span>Sign In</span>}

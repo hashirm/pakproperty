@@ -6,8 +6,14 @@ const UserSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true, minlength: 6 },
-    phone: { type: String, required: true, trim: true },
-    whatsapp: { type: String, trim: true },
+    phone: { type: String, default: '', trim: true },
+    whatsapp: { type: String, default: '', trim: true },
+    googleId: { type: String, unique: true, sparse: true },
+    authProvider: {
+      type: String,
+      enum: ['local', 'google'],
+      default: 'local',
+    },
     role: {
       type: String,
       enum: ['buyer', 'seller', 'agent', 'admin'],

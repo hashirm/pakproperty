@@ -57,6 +57,11 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(credentials),
       }),
+    googleLogin: (payload) =>
+      fetchAPI('/auth/google', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
     register: (userData) =>
       fetchAPI('/auth/register', {
         method: 'POST',
