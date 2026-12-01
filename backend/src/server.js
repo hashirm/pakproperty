@@ -119,7 +119,7 @@ app.get('/api/health', (_req, res) => {
     success: true,
     status: 'ok',
     environment: process.env.NODE_ENV || 'development',
-    message: 'PakProperty API is operational',
+    message: 'LandMarkPK API is operational',
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.floor(process.uptime()),
   });
@@ -162,7 +162,7 @@ const startServer = async () => {
 
     const server = app.listen(PORT, () => {
       console.log(`===============================================`);
-      console.log(` PakProperty Backend API running on port ${PORT}`);
+      console.log(` LandMarkPK Backend API running on port ${PORT}`);
       console.log(` Environment: ${process.env.NODE_ENV || 'development'}`);
       console.log(` Health check: http://localhost:${PORT}/api/health`);
       console.log(`===============================================`);

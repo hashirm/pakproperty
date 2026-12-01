@@ -53,7 +53,7 @@ export const uploadImages = async (req, res) => {
       if (hasCloudinary) {
         try {
           const result = await cloudinary.uploader.upload(file.path, {
-            folder: 'pakproperty/properties',
+            folder: 'landmarkpk/properties',
             transformation: [{ width: 1200, height: 800, crop: 'limit', quality: 'auto' }],
           });
           if (fs.existsSync(file.path)) fs.unlinkSync(file.path);

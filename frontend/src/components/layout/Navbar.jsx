@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 import {
   Building2,
   Home,
@@ -47,7 +48,7 @@ export const Navbar = () => {
             <span className="text-slate-400">|</span>
             <span className="flex items-center gap-1 hover:text-white transition">
               <PhoneCall className="w-3.5 h-3.5 text-emerald-400" />
-              UAN: 0800-72577 (PAKPROP)
+              UAN: 0800-52636 (LANDMARK)
             </span>
           </div>
           <div className="flex items-center space-x-4">
@@ -66,23 +67,8 @@ export const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-18">
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-700 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 group-hover:scale-105 transition">
-              <Building2 className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1">
-                <span className="text-2xl font-black tracking-tight text-slate-900">
-                  Pak<span className="text-emerald-600">Property</span>
-                </span>
-                <span className="text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
-                  PK
-                </span>
-              </div>
-              <p className="text-[10px] tracking-wider text-slate-500 uppercase font-semibold">
-                Homes • Plots • Commercial
-              </p>
-            </div>
+          <Link href="/" aria-label="LandMarkPK Home">
+            <BrandLogo variant="light" showTagline />
           </Link>
 
           {/* Desktop Navigation Links */}

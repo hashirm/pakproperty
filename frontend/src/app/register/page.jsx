@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { Building2, Lock, Mail, User, Phone, Briefcase, Loader2 } from 'lucide-react';
+import { Lock, Mail, User, Phone, Briefcase, Loader2 } from 'lucide-react';
+import { BrandMark } from '@/components/layout/BrandLogo';
 import { toast } from 'sonner';
 
 export default function RegisterPage() {
@@ -44,7 +45,7 @@ export default function RegisterPage() {
         experienceYears: role === 'agent' ? experienceYears : undefined,
       });
 
-      toast.success('Registration successful! Welcome to PakProperty.');
+      toast.success('Registration successful! Welcome to LandMarkPK.');
       router.push('/dashboard');
     } catch (err) {
       toast.error(err.message || 'Registration failed.');
@@ -57,10 +58,8 @@ export default function RegisterPage() {
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-lg w-full space-y-8 bg-white p-8 rounded-3xl border border-slate-200 shadow-xl">
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2 mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-md">
-              <Building2 className="w-7 h-7" />
-            </div>
+          <Link href="/" className="inline-flex items-center gap-2 mb-4" aria-label="LandMarkPK Home">
+            <BrandMark className="w-12 h-12 drop-shadow-md" />
           </Link>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight">
             Create an Account

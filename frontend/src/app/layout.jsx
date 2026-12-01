@@ -6,7 +6,7 @@ import { SupportChatbot } from '@/components/chat/SupportChatbot';
 import { Toaster } from 'sonner';
 
 export const metadata = {
-  title: 'PakProperty | Pakistan’s Premier Real Estate Marketplace',
+  title: 'LandMarkPK | Pakistan’s Premier Real Estate Marketplace',
   description:
     'Search verified houses, plots, flats, and commercial properties for sale and rent across Islamabad, Lahore, Karachi, Rawalpindi, and all major cities in Pakistan.',
   keywords: [

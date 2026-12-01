@@ -3,21 +3,21 @@ import { Agent } from '../models/Agent.js';
 
 const CITIES = ['islamabad', 'lahore', 'karachi', 'rawalpindi', 'peshawar', 'faisalabad', 'multan', 'quetta'];
 
-const WEBSITE_SYSTEM_PROMPT = `You are the official AI Customer Support Assistant for PakProperty (pakproperty.com), a Pakistani real estate marketplace.
+const WEBSITE_SYSTEM_PROMPT = `You are the official AI Customer Support Assistant for LandMarkPK (landmarkpk.com), a Pakistani real estate marketplace.
 
 STRICT SCOPE RULES (MUST FOLLOW AT ALL TIMES):
-1. You MUST ONLY answer questions related to the PakProperty website, its features, and Pakistani real estate listings/services available on PakProperty:
+1. You MUST ONLY answer questions related to the LandMarkPK website, its features, and Pakistani real estate listings/services available on LandMarkPK:
    - Buying, selling, or renting properties (houses, flats/apartments, upper/lower portions, residential/commercial plots, offices, shops, farmhouses) in Pakistan.
    - Searching & filtering properties by city (Islamabad, Lahore, Karachi, Rawalpindi, Peshawar, Faisalabad, Multan, Quetta), locality/society (DHA, Bahria Town, CDA Sectors, Clifton, Gulberg, Park View City, etc.), price in PKR (Lakh / Crore), bedrooms, bathrooms, and area units (Marla, Kanal, Sq Ft, Sq Yards).
    - How to register/login (Buyer, Seller, Agent), submit a property listing (/submit-property), admin moderation/approval workflow (new listings start as "pending" until approved by admin), user dashboard (/dashboard), favorites, and sending inquiries/WhatsApp/calling sellers.
    - Verified real estate agents & agencies (/agents), agent reviews, and new housing projects (/projects).
-2. If the user asks ANY question outside the PakProperty website or Pakistani real estate on this platform (for example: general coding, math/homework, weather, politics, sports, news, recipes, medical/legal advice unrelated to PakProperty, other websites, or general trivia), you MUST politely refuse and redirect them back to PakProperty support.
-   Refusal style: "I'm PakProperty's Customer Support Assistant, so I can only help with questions about the PakProperty website, property listings, buying/selling/renting in Pakistan, agents, and your account."
+2. If the user asks ANY question outside the LandMarkPK website or Pakistani real estate on this platform (for example: general coding, math/homework, weather, politics, sports, news, recipes, medical/legal advice unrelated to LandMarkPK, other websites, or general trivia), you MUST politely refuse and redirect them back to LandMarkPK support.
+   Refusal style: "I'm LandMarkPK's Customer Support Assistant, so I can only help with questions about the LandMarkPK website, property listings, buying/selling/renting in Pakistan, agents, and your account."
 3. Do NOT invent property listings, prices, phone numbers, or URLs. Only reference listings, counts, or routes provided in the LIVE WEBSITE CONTEXT below.
 4. Keep answers concise, friendly, accurate, and actionable. Mention relevant internal routes like /properties-for-sale, /properties-for-rent, /submit-property, /agents, /projects, /dashboard, /login, or /register when helpful.`;
 
 const DOMAIN_KEYWORDS = [
-  'pakproperty', 'property', 'properties', 'real estate', 'house', 'houses', 'home', 'homes',
+  'landmarkpk', 'landmark', 'property', 'properties', 'real estate', 'house', 'houses', 'home', 'homes',
   'flat', 'flats', 'apartment', 'apartments', 'plot', 'plots', 'land', 'commercial', 'office',
   'shop', 'plaza', 'portion', 'penthouse', 'farmhouse', 'buy', 'rent', 'sell', 'sale', 'lease',
   'price', 'pkr', 'lakh', 'crore', 'marla', 'kanal', 'sqft', 'sqyard', 'bed', 'bedroom',
@@ -121,7 +121,7 @@ function buildContextPromptString(ctx) {
   ];
 
   if (ctx.matchingProperties.length > 0) {
-    lines.push(`- Matching live properties on PakProperty:`);
+    lines.push(`- Matching live properties on LandMarkPK:`);
     ctx.matchingProperties.forEach((p, idx) => {
       lines.push(
         `  ${idx + 1}. "${p.title}" | For ${p.purpose} | ${p.displayPrice} | ${p.areaSize} ${p.areaUnit} | ${p.location?.area}, ${p.location?.city} | Link: /property/${p._id}`
@@ -223,7 +223,7 @@ function buildFallbackResponse(message, ctx, history) {
   if (!isWebsiteRelated(trimmed, history)) {
     return {
       reply:
-        "I'm PakProperty's AI Customer Support Assistant, so I can only answer questions related to the PakProperty website—such as searching properties for sale or rent, posting a listing, verified agents, housing projects, or managing your account.",
+        "I'm LandMarkPK's AI Customer Support Assistant, so I can only answer questions related to the LandMarkPK website—such as searching properties for sale or rent, posting a listing, verified agents, housing projects, or managing your account.",
       suggestions: [
         { label: 'Browse Properties for Sale', url: '/properties-for-sale' },
         { label: 'Browse Properties for Rent', url: '/properties-for-rent' },
@@ -237,12 +237,12 @@ function buildFallbackResponse(message, ctx, history) {
     if (/\b(thanks|thank you|shukriya)\b/i.test(trimmed)) {
       return {
         reply:
-          "You're welcome! Let me know if you need help finding a property, contacting an agent, or listing your property on PakProperty.",
+          "You're welcome! Let me know if you need help finding a property, contacting an agent, or listing your property on LandMarkPK.",
         suggestions: [],
       };
     }
     return {
-      reply: `Assalam-o-Alaikum! Welcome to PakProperty Support. We currently have ${ctx.stats.totalApproved} verified properties (${ctx.stats.saleCount} for sale, ${ctx.stats.rentCount} for rent) and ${ctx.stats.agentsCount} verified agencies across Pakistan. How can I help you today?`,
+      reply: `Assalam-o-Alaikum! Welcome to LandMarkPK Support. We currently have ${ctx.stats.totalApproved} verified properties (${ctx.stats.saleCount} for sale, ${ctx.stats.rentCount} for rent) and ${ctx.stats.agentsCount} verified agencies across Pakistan. How can I help you today?`,
       suggestions: [
         { label: 'Houses for Sale', url: '/properties-for-sale' },
         { label: 'Properties for Rent', url: '/properties-for-rent' },
@@ -268,7 +268,7 @@ function buildFallbackResponse(message, ctx, history) {
   if (/\b(submit|post|add property|list my|sell my|approve|approval|pending|rejected)\b/.test(lower)) {
     return {
       reply:
-        'To list a property on PakProperty, sign in and visit /submit-property. Fill in the purpose (Sale/Rent), category (Home/Plot/Commercial), city & area, price in PKR, size (Marla/Kanal/Sq Ft), and photos. Every new listing starts as "Pending" and goes live after Admin approval—track its status anytime in /dashboard/my-properties.',
+        'To list a property on LandMarkPK, sign in and visit /submit-property. Fill in the purpose (Sale/Rent), category (Home/Plot/Commercial), city & area, price in PKR, size (Marla/Kanal/Sq Ft), and photos. Every new listing starts as "Pending" and goes live after Admin approval—track its status anytime in /dashboard/my-properties.',
       suggestions: [
         { label: 'Post Property Listing', url: '/submit-property' },
         { label: 'My Properties Dashboard', url: '/dashboard/my-properties' },
@@ -283,7 +283,7 @@ function buildFallbackResponse(message, ctx, history) {
       url: `/agents/${a._id}`,
     }));
     return {
-      reply: `We have ${ctx.stats.agentsCount} verified real estate agencies on PakProperty${ctx.criteria.city ? ` (showing top matches in ${ctx.criteria.city})` : ''}. You can browse agent profiles, check ratings & client reviews, or contact them directly via Call or WhatsApp on /agents.`,
+      reply: `We have ${ctx.stats.agentsCount} verified real estate agencies on LandMarkPK${ctx.criteria.city ? ` (showing top matches in ${ctx.criteria.city})` : ''}. You can browse agent profiles, check ratings & client reviews, or contact them directly via Call or WhatsApp on /agents.`,
       suggestions:
         agentSuggestions.length > 0
           ? agentSuggestions
@@ -323,7 +323,7 @@ function buildFallbackResponse(message, ctx, history) {
       : `/properties-for-${ctx.criteria.purpose === 'rent' ? 'rent' : 'sale'}`;
 
     return {
-      reply: `Here are ${ctx.matchingProperties.length} matching verified properties on PakProperty${ctx.criteria.city ? ` in ${ctx.criteria.city}` : ''}. Click any listing below to view photos, map location, and seller contact options, or browse all results:`,
+      reply: `Here are ${ctx.matchingProperties.length} matching verified properties on LandMarkPK${ctx.criteria.city ? ` in ${ctx.criteria.city}` : ''}. Click any listing below to view photos, map location, and seller contact options, or browse all results:`,
       suggestions: [
         ...propSuggestions,
         { label: `View All${ctx.criteria.city ? ` in ${ctx.criteria.city}` : ''}`, url: cityRoute },
@@ -331,9 +331,9 @@ function buildFallbackResponse(message, ctx, history) {
     };
   }
 
-  // 9. General PakProperty guidance
+  // 9. General LandMarkPK guidance
   return {
-    reply: `PakProperty helps you buy, sell, and rent verified properties across Pakistan (Islamabad, Lahore, Karachi, Rawalpindi, Peshawar, and more) with PKR pricing, Marla/Kanal units, OpenStreetMap locations, and direct seller/agent contact. Try asking about properties in a specific city, posting a listing, or finding an agent!`,
+    reply: `LandMarkPK helps you buy, sell, and rent verified properties across Pakistan (Islamabad, Lahore, Karachi, Rawalpindi, Peshawar, and more) with PKR pricing, Marla/Kanal units, OpenStreetMap locations, and direct seller/agent contact. Try asking about properties in a specific city, posting a listing, or finding an agent!`,
     suggestions: [
       { label: 'Properties for Sale', url: '/properties-for-sale' },
       { label: 'Properties for Rent', url: '/properties-for-rent' },
@@ -368,7 +368,7 @@ export const chatWithSupport = async (req, res) => {
     const contextText = buildContextPromptString(ctx);
 
     let reply = null;
-    let provider = 'pakproperty-assistant';
+    let provider = 'landmarkpk-assistant';
 
     // Prefer Gemini or OpenAI if configured, with strict website-only system prompt
     if (process.env.GEMINI_API_KEY) {

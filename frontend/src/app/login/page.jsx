@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { Building2, Lock, Mail, Loader2, Sparkles } from 'lucide-react';
+import { Lock, Mail, Loader2, Sparkles } from 'lucide-react';
+import { BrandMark } from '@/components/layout/BrandLogo';
 import { toast } from 'sonner';
 
 export default function LoginPage() {
@@ -44,13 +45,11 @@ export default function LoginPage() {
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-3xl border border-slate-200 shadow-xl">
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2 mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-md">
-              <Building2 className="w-7 h-7" />
-            </div>
+          <Link href="/" className="inline-flex items-center gap-2 mb-4" aria-label="LandMarkPK Home">
+            <BrandMark className="w-12 h-12 drop-shadow-md" />
           </Link>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-            Sign In to PakProperty
+            Sign In to LandMarkPK
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Access your property dashboard, listings, and inquiries

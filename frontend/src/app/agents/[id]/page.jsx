@@ -154,7 +154,7 @@ export default function AgentDetailPage() {
           {sanitizedWhatsApp && (
             <a
               href={`https://wa.me/${sanitizedWhatsApp}?text=${encodeURIComponent(
-                `Hello ${agent.agencyName}, I found your agency profile on PakProperty and would like to inquire about properties.`
+                `Hello ${agent.agencyName}, I found your agency profile on LandMarkPK and would like to inquire about properties.`
               )}`}
               target="_blank"
               rel="noopener noreferrer"

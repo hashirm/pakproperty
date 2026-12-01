@@ -417,7 +417,7 @@ export default function PropertyDetailPage() {
 
               <a
                 href={`https://wa.me/${sanitizedWhatsApp}?text=${encodeURIComponent(
-                  `Assalam-o-Alaikum, I am inquiring about your property on PakProperty: "${property.title}" (${property.displayPrice}). Link: ${
+                  `Assalam-o-Alaikum, I am inquiring about your property on LandMarkPK: "${property.title}" (${property.displayPrice}). Link: ${
                     typeof window !== 'undefined' ? window.location.href : ''
                   }`
                 )}`}

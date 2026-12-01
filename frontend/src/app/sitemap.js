@@ -1,5 +1,5 @@
 export default function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://pakproperty.com';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://landmarkpk.com';
   const lastModified = new Date();
 
   const cities = ['islamabad', 'lahore', 'karachi', 'rawalpindi', 'peshawar', 'faisalabad', 'multan'];

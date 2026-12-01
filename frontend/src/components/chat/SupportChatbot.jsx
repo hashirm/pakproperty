@@ -19,7 +19,7 @@ const INITIAL_MESSAGE = {
   id: 'welcome',
   role: 'assistant',
   content:
-    'Assalam-o-Alaikum! I am the PakProperty AI Support Assistant. Ask me anything about properties for sale or rent, posting a listing, verified agents, housing projects, or your PakProperty account.',
+    'Assalam-o-Alaikum! I am the LandMarkPK AI Support Assistant. Ask me anything about properties for sale or rent, posting a listing, verified agents, housing projects, or your LandMarkPK account.',
   suggestions: [
     { label: 'Houses in Islamabad', url: '/properties-for-sale/islamabad' },
     { label: 'How to post a property?', url: '/submit-property' },
@@ -80,7 +80,7 @@ export function SupportChatbot() {
           role: 'assistant',
           content:
             replyData.reply ||
-            'Sorry, I could not generate a response. Please try asking about PakProperty listings or features.',
+            'Sorry, I could not generate a response. Please try asking about LandMarkPK listings or features.',
           suggestions: Array.isArray(replyData.suggestions) ? replyData.suggestions : [],
         },
       ]);
@@ -119,7 +119,7 @@ export function SupportChatbot() {
       {isOpen && (
         <div
           role="dialog"
-          aria-label="PakProperty AI Customer Support"
+          aria-label="LandMarkPK AI Customer Support"
           className="mb-3 w-[calc(100vw-2rem)] sm:w-[390px] h-[540px] max-h-[80vh] bg-white rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
         >
           {/* Header */}
@@ -130,7 +130,7 @@ export function SupportChatbot() {
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-black tracking-tight">PakProperty Support</h3>
+                  <h3 className="text-sm font-black tracking-tight">LandMarkPK Support</h3>
                   <span className="inline-flex items-center gap-0.5 text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-full">
                     <Sparkles className="w-2.5 h-2.5" />
                     AI
@@ -222,7 +222,7 @@ export function SupportChatbot() {
                 </div>
                 <div className="px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-white border border-slate-200 text-xs text-slate-500 flex items-center gap-2 shadow-sm">
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
-                  <span>Checking PakProperty...</span>
+                  <span>Checking LandMarkPK...</span>
                 </div>
               </div>
             )}
@@ -259,7 +259,7 @@ export function SupportChatbot() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about PakProperty..."
+              placeholder="Ask about LandMarkPK..."
               maxLength={1000}
               disabled={isSending}
               className="flex-1 px-3.5 py-2.5 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"

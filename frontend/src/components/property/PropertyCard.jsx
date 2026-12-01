@@ -165,7 +165,7 @@ export const PropertyCard = ({
           <div className="flex items-center space-x-1.5 shrink-0">
             <a
               href={`https://wa.me/${sanitizedWhatsApp}?text=${encodeURIComponent(
-                `Hello, I am interested in your property on PakProperty: "${property.title}" (${property.displayPrice})`
+                `Hello, I am interested in your property on LandMarkPK: "${property.title}" (${property.displayPrice})`
               )}`}
               target="_blank"
               rel="noopener noreferrer"

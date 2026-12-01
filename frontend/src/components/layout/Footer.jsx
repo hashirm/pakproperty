@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { Building2, PhoneCall, Mail, MapPin, ShieldCheck } from 'lucide-react';
+import { PhoneCall, Mail, MapPin, ShieldCheck } from 'lucide-react';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 
 export const Footer = () => {
   return (
@@ -9,13 +10,8 @@ export const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-800">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-400 flex items-center justify-center text-slate-950 font-bold shadow-lg">
-                <Building2 className="w-6 h-6" />
-              </div>
-              <span className="text-2xl font-black tracking-tight text-white">
-                Pak<span className="text-emerald-400">Property</span>
-              </span>
+            <Link href="/" className="inline-block" aria-label="LandMarkPK Home">
+              <BrandLogo variant="dark" />
             </Link>
 
             <p className="text-sm text-slate-400 leading-relaxed pr-6">
@@ -25,11 +21,11 @@ export const Footer = () => {
             <div className="space-y-2 pt-2 text-sm text-slate-400">
               <div className="flex items-center gap-2">
                 <PhoneCall className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>UAN: 0800-72577 (PAKPROP) • +92 51 2890000</span>
+                <span>UAN: 0800-52636 (LANDMARK) • +92 51 2890000</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>support@pakproperty.com</span>
+                <span>support@landmarkpk.com</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -143,7 +139,7 @@ export const Footer = () => {
 
         {/* Bottom Strip */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© {new Date().getFullYear()} PakProperty Technologies Pvt Ltd. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} LandMarkPK Technologies Pvt Ltd. All rights reserved.</p>
           <div className="flex items-center space-x-6">
             <span className="flex items-center gap-1 text-slate-400">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
