@@ -6,11 +6,12 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Lock, Mail, User, Phone, Briefcase, Loader2 } from 'lucide-react';
 import { BrandMark } from '@/components/layout/BrandLogo';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { toast } from 'sonner';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { register } = useAuth();
+  const { register, googleLogin } = useAuth();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -49,6 +50,24 @@ export default function RegisterPage() {
       router.push('/dashboard');
     } catch (err) {
       toast.error(err.message || 'Registration failed.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleCredential = async (credential) => {
+    try {
+      setIsLoading(true);
+      await googleLogin(credential, {
+        role,
+        agencyName: role === 'agent' ? agencyName : undefined,
+        city: role === 'agent' ? city : undefined,
+        experienceYears: role === 'agent' ? experienceYears : undefined,
+      });
+      toast.success('Account ready! Welcome to LandMarkPK.');
+      router.push('/dashboard');
+    } catch (err) {
+      toast.error(err.message || 'Google sign-up failed.');
     } finally {
       setIsLoading(false);
     }
@@ -108,6 +127,21 @@ export default function RegisterPage() {
             >
               Real Estate Agent
             </button>
+          </div>
+        </div>
+
+        {/* Continue with Google */}
+        <GoogleSignInButton onCredential={handleGoogleCredential} disabled={isLoading} />
+
+        {/* Divider */}
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-slate-200" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="px-3 bg-white text-slate-400 font-semibold uppercase tracking-wider">
+              or register with email
+            </span>
           </div>
         </div>
 

@@ -45,8 +45,8 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const googleLogin = async (credential, turnstileToken) => {
-    const res = await api.auth.googleLogin({ credential, turnstileToken });
+  const googleLogin = async (credential, options = {}) => {
+    const res = await api.auth.googleLogin({ credential, ...options });
     if (res.success && res.token && res.user) {
       localStorage.setItem('pakproperty_token', res.token);
       setToken(res.token);

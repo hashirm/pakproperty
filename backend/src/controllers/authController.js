@@ -129,13 +129,7 @@ export const login = async (req, res) => {
 
 export const googleLogin = async (req, res) => {
   try {
-    const { credential, turnstileToken } = req.body || {};
-
-    const turnstileCheck = await verifyTurnstileToken(turnstileToken, req.ip);
-    if (!turnstileCheck.success) {
-      res.status(400).json({ success: false, message: turnstileCheck.message });
-      return;
-    }
+    const { credential, role, agencyName, city, experienceYears } = req.body || {};
 
     if (!credential || typeof credential !== 'string') {
       res.status(400).json({ success: false, message: 'Google credential token is required.' });
@@ -177,6 +171,9 @@ export const googleLogin = async (req, res) => {
     const name = payload.name || email.split('@')[0];
     const picture = payload.picture || '';
 
+    const allowedSignupRoles = ['buyer', 'seller', 'agent'];
+    const assignedRole = allowedSignupRoles.includes(role) ? role : 'buyer';
+
     let user = await User.findOne({ $or: [{ googleId }, { email }] });
 
     if (!user) {
@@ -187,12 +184,28 @@ export const googleLogin = async (req, res) => {
         password: randomPassword,
         phone: '',
         whatsapp: '',
-        role: 'buyer',
+        role: assignedRole,
         avatar: picture,
         isVerified: true,
         googleId,
         authProvider: 'google',
       });
+
+      if (assignedRole === 'agent') {
+        const agentProfile = await Agent.create({
+          user: user._id,
+          agencyName: agencyName || `${name} Real Estate Services`,
+          city: city || 'Islamabad',
+          experienceYears: Number(experienceYears) || 1,
+          phone: '',
+          whatsapp: '',
+          email,
+          bio: `Professional real estate consultant serving clients in ${city || 'Islamabad'} with verified property solutions.`,
+          isVerified: true,
+        });
+        user.agency = agentProfile._id;
+        await user.save();
+      }
     } else {
       let dirty = false;
       if (!user.googleId) {

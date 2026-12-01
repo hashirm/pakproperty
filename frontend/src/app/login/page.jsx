@@ -49,7 +49,7 @@ export default function LoginPage() {
   const handleGoogleCredential = async (credential) => {
     try {
       setIsLoading(true);
-      await googleLogin(credential, turnstileToken);
+      await googleLogin(credential);
       toast.success('Signed in with Google successfully!');
       router.push('/dashboard');
     } catch (err) {
