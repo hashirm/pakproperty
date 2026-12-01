@@ -31,6 +31,9 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 const isProduction = process.env.NODE_ENV === 'production';
 
+// Trust reverse proxy headers (Docker/Nginx/Vercel) for rate limiting and client IP
+app.set('trust proxy', 1);
+
 // 1. HTTP Security Headers
 app.use(
   helmet({

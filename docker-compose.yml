@@ -1,26 +1,5 @@
-version: '3.8'
-
 services:
-  # 1. MongoDB Database Service
-  mongodb:
-    image: mongo:7.0-jammy
-    container_name: pakproperty-mongodb
-    restart: unless-stopped
-    ports:
-      - '27017:27017'
-    environment:
-      MONGO_INITDB_DATABASE: pakproperty
-    volumes:
-      - mongo-data:/data/db
-    networks:
-      - pakproperty-network
-    healthcheck:
-      test: ['CMD', 'mongosh', '--eval', 'db.adminCommand("ping")']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # 2. Express Backend API Service
+  # 1. Express Backend API Service (Connected to MongoDB Atlas)
   backend:
     build:
       context: ./backend
@@ -32,23 +11,29 @@ services:
     environment:
       NODE_ENV: production
       PORT: 5001
-      MONGODB_URI: mongodb+srv://muhashir752_db_user:7MoCmjF7As2eg7ZZ@pakpropertydb.s370vy4.mongodb.net/pakpropertydb?retryWrites=true&w=majorityJWT_SECRET=your_secure_jwt_secret
+      MONGODB_URI: ${MONGODB_URI:?Set MONGODB_URI in root .env for MongoDB Atlas}
       JWT_SECRET: ${JWT_SECRET:-pakproperty_production_secret_jwt_key_2026}
-      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000,http://localhost}
-      SEED_ON_START: 'true'
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000,http://127.0.0.1:3000,http://localhost}
+      SEED_ON_START: ${SEED_ON_START:-true}
     volumes:
       - backend-uploads:/app/uploads
-    depends_on:
-      mongodb:
-        condition: service_healthy
     networks:
       - pakproperty-network
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:5001/api/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
-  # 3. Next.js Frontend Service
+  # 2. Next.js Frontend Service
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        BACKEND_INTERNAL_URL: http://backend:5001
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
     container_name: pakproperty-frontend
     restart: unless-stopped
     ports:
@@ -59,13 +44,12 @@ services:
       BACKEND_INTERNAL_URL: http://backend:5001
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     networks:
       - pakproperty-network
 
 volumes:
-  mongo-data:
-    driver: local
   backend-uploads:
     driver: local
 
