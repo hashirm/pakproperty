@@ -2,6 +2,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { SupportChatbot } from '@/components/chat/SupportChatbot';
 import { Toaster } from 'sonner';
 
 export const metadata = {
@@ -26,6 +27,7 @@ export default function RootLayout({ children }) {
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
+          <SupportChatbot />
           <Toaster position="top-right" richColors />
         </AuthProvider>
       </body>

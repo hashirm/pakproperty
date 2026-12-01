@@ -180,4 +180,12 @@ export const api = {
       return data;
     },
   },
+
+  chat: {
+    send: (message, history = []) =>
+      fetchAPI('/chat', {
+        method: 'POST',
+        body: JSON.stringify({ message, history }),
+      }),
+  },
 };
