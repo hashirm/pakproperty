@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { Lock, Mail, Loader2, Sparkles } from 'lucide-react';
+import { Lock, Mail, Loader2 } from 'lucide-react';
 import { BrandMark } from '@/components/layout/BrandLogo';
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
@@ -61,12 +61,6 @@ export default function LoginPage() {
     }
   };
 
-  const setDemoAccount = (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    toast.info(`Filled credentials for ${demoEmail}`);
-  };
-
   return (
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-6 bg-white p-8 rounded-3xl border border-slate-200 shadow-xl">
@@ -94,44 +88,6 @@ export default function LoginPage() {
             <span className="px-3 bg-white text-slate-400 font-semibold uppercase tracking-wider">
               or sign in with email
             </span>
-          </div>
-        </div>
-
-        {/* Demo Fast-Login Selector */}
-        <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 uppercase mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>1-Click Demo Accounts</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => setDemoAccount('admin@pakproperty.com', 'adminpassword123')}
-              className="py-1.5 px-2 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 rounded-lg border border-slate-200 font-bold transition text-left"
-            >
-              👑 Admin Console
-            </button>
-            <button
-              type="button"
-              onClick={() => setDemoAccount('tariq@apexproperties.pk', 'password123')}
-              className="py-1.5 px-2 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 rounded-lg border border-slate-200 font-bold transition text-left"
-            >
-              🏢 Verified Agent
-            </button>
-            <button
-              type="button"
-              onClick={() => setDemoAccount('seller@pakproperty.com', 'password123')}
-              className="py-1.5 px-2 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 rounded-lg border border-slate-200 font-bold transition text-left"
-            >
-              🏡 Property Seller
-            </button>
-            <button
-              type="button"
-              onClick={() => setDemoAccount('buyer@pakproperty.com', 'password123')}
-              className="py-1.5 px-2 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 rounded-lg border border-slate-200 font-bold transition text-left"
-            >
-              🔍 Regular Buyer
-            </button>
           </div>
         </div>
 
