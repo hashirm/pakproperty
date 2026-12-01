@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import helmet from 'helmet';
 import compression from 'compression';
 import morgan from 'morgan';
@@ -101,8 +102,11 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// 6. Ensure uploads directory exists and serve statically
-const uploadsDir = path.join(process.cwd(), 'uploads');
+// 6. Ensure uploads directory exists and serve statically (/tmp on Vercel serverless)
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const uploadsDir = isServerless
+  ? path.join(os.tmpdir(), 'uploads')
+  : path.join(process.cwd(), 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
@@ -118,6 +122,16 @@ app.get('/api/health', (_req, res) => {
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.floor(process.uptime()),
   });
+});
+
+// Ensure MongoDB is connected on serverless invocations before hitting API routes
+app.use('/api', async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
 
 // 8. Mount Domain API Routes
@@ -174,4 +188,9 @@ const startServer = async () => {
   }
 };
 
-startServer();
+// Only start HTTP listener when running as a standalone server (not Vercel Serverless)
+if (!isServerless) {
+  startServer();
+}
+
+export default app;
