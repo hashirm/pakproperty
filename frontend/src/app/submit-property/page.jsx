@@ -148,6 +148,56 @@ export default function SubmitPropertyPage() {
     );
   };
 
+  const compressImageFile = (file) =>
+    new Promise((resolve) => {
+      if (!file.type.startsWith('image/') || file.size <= 450 * 1024) {
+        resolve(file);
+        return;
+      }
+      const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        const maxDim = 1280;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const cleanName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+            resolve(new File([blob], cleanName, { type: 'image/jpeg' }));
+          },
+          'image/jpeg',
+          0.82
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      };
+      img.src = objectUrl;
+    });
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -168,10 +218,13 @@ export default function SubmitPropertyPage() {
       let uploadedImages = [];
 
       if (imageFiles.length > 0) {
-        toast.info('Uploading property photos...');
-        const uploadRes = await api.upload.images(imageFiles);
-        if (uploadRes.success && uploadRes.data) {
-          uploadedImages = uploadRes.data;
+        toast.info('Optimizing & uploading property photos...');
+        const compressedFiles = await Promise.all(imageFiles.map(compressImageFile));
+        for (const compressedFile of compressedFiles) {
+          const uploadRes = await api.upload.images([compressedFile]);
+          if (uploadRes.success && uploadRes.data) {
+            uploadedImages.push(...uploadRes.data);
+          }
         }
       }
 
