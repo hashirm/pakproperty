@@ -22,6 +22,8 @@ const UserSchema = new mongoose.Schema(
     avatar: { type: String, default: '' },
     isVerified: { type: Boolean, default: false },
     agency: { type: mongoose.Schema.Types.ObjectId, ref: 'Agent' },
+    resetPasswordToken: { type: String, default: null },
+    resetPasswordExpires: { type: Date, default: null },
   },
   { timestamps: true }
 );

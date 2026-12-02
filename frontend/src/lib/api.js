@@ -15,7 +15,10 @@ const getApiBase = () => {
 
 const getToken = () => {
   if (typeof window !== 'undefined') {
-    return localStorage.getItem('pakproperty_token');
+    return (
+      localStorage.getItem('pakproperty_token') ||
+      sessionStorage.getItem('pakproperty_token')
+    );
   }
   return null;
 };
@@ -59,6 +62,16 @@ export const api = {
       }),
     googleLogin: (payload) =>
       fetchAPI('/auth/google', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    forgotPassword: (email) =>
+      fetchAPI('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      }),
+    resetPassword: (payload) =>
+      fetchAPI('/auth/reset-password', {
         method: 'POST',
         body: JSON.stringify(payload),
       }),

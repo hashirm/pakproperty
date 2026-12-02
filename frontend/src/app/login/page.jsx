@@ -16,6 +16,7 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -34,7 +35,7 @@ export default function LoginPage() {
 
     try {
       setIsLoading(true);
-      await login(email, password, turnstileToken);
+      await login(email, password, turnstileToken, rememberMe);
       toast.success('Welcome back! Signed in successfully.');
       router.push('/dashboard');
     } catch (err) {
@@ -49,7 +50,7 @@ export default function LoginPage() {
   const handleGoogleCredential = async (credential) => {
     try {
       setIsLoading(true);
-      await googleLogin(credential);
+      await googleLogin(credential, { rememberMe });
       toast.success('Signed in with Google successfully!');
       router.push('/dashboard');
     } catch (err) {
@@ -126,6 +127,26 @@ export default function LoginPage() {
                 className="w-full pl-10 pr-4 py-3 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               />
             </div>
+          </div>
+
+          {/* Keep me signed in & Forgot Password */}
+          <div className="flex items-center justify-between pt-0.5">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+              />
+              <span>Keep me signed in</span>
+            </label>
+
+            <Link
+              href="/forgot-password"
+              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline"
+            >
+              Forgot password?
+            </Link>
           </div>
 
           {/* Cloudflare Turnstile Human Verification */}

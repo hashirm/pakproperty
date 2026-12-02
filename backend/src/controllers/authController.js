@@ -50,7 +50,7 @@ export const register = async (req, res) => {
       await user.save();
     }
 
-    const token = generateToken(user);
+    const token = generateToken(user, true);
 
     res.status(201).json({
       success: true,
@@ -74,7 +74,7 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
-    const { email, password, turnstileToken } = req.body;
+    const { email, password, turnstileToken, rememberMe = true } = req.body;
 
     const turnstileCheck = await verifyTurnstileToken(turnstileToken, req.ip);
     if (!turnstileCheck.success) {
@@ -99,7 +99,7 @@ export const login = async (req, res) => {
       return;
     }
 
-    const token = generateToken(user);
+    const token = generateToken(user, Boolean(rememberMe));
 
     let agent = null;
     if (user.role === 'agent') {
@@ -129,7 +129,7 @@ export const login = async (req, res) => {
 
 export const googleLogin = async (req, res) => {
   try {
-    const { credential, role, agencyName, city, experienceYears } = req.body || {};
+    const { credential, role, agencyName, city, experienceYears, rememberMe = true } = req.body || {};
 
     if (!credential || typeof credential !== 'string') {
       res.status(400).json({ success: false, message: 'Google credential token is required.' });
@@ -223,7 +223,7 @@ export const googleLogin = async (req, res) => {
       if (dirty) await user.save();
     }
 
-    const token = generateToken(user);
+    const token = generateToken(user, Boolean(rememberMe));
 
     let agent = null;
     if (user.role === 'agent') {
@@ -355,5 +355,138 @@ export const changePassword = async (req, res) => {
     res.status(200).json({ success: true, message: 'Password changed successfully.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body || {};
+
+    if (!email || typeof email !== 'string') {
+      res.status(400).json({ success: false, message: 'Please provide your email address.' });
+      return;
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const user = await User.findOne({ email: normalizedEmail });
+
+    const genericMessage =
+      'If an account exists for this email, a password reset link has been generated.';
+
+    if (!user) {
+      res.status(200).json({ success: true, message: genericMessage });
+      return;
+    }
+
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+    user.resetPasswordToken = hashedToken;
+    user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    await user.save();
+
+    const originHeader = req.headers.origin;
+    const configuredFrontend =
+      process.env.FRONTEND_URL ||
+      (process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',')[0].trim() : '') ||
+      originHeader ||
+      'http://localhost:3000';
+    const baseUrl = configuredFrontend.replace(/\/$/, '');
+    const resetUrl = `${baseUrl}/reset-password?token=${rawToken}`;
+
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const emailRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          },
+          body: JSON.stringify({
+            from: process.env.EMAIL_FROM || 'LandMarkPK <onboarding@resend.dev>',
+            to: [user.email],
+            subject: 'Reset your LandMarkPK password',
+            html: `
+              <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px;">
+                <h2 style="color: #059669;">LandMarkPK Password Reset</h2>
+                <p>Assalam-o-Alaikum ${user.name},</p>
+                <p>We received a request to reset your password. Click the button below to choose a new password (valid for 1 hour):</p>
+                <p style="margin: 24px 0;">
+                  <a href="${resetUrl}" style="background:#059669;color:#ffffff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block;">
+                    Reset Password
+                  </a>
+                </p>
+                <p style="font-size:12px;color:#64748b;">If you did not request this, you can safely ignore this email.</p>
+              </div>
+            `,
+          }),
+        });
+
+        if (emailRes.ok) {
+          res.status(200).json({
+            success: true,
+            message: 'Password reset instructions have been sent to your email address.',
+          });
+          return;
+        }
+        console.warn('Resend email delivery failed, falling back to direct reset link');
+      } catch (mailErr) {
+        console.warn('Email delivery error:', mailErr.message);
+      }
+    }
+
+    console.log(`[Password Reset] ${user.email}: ${resetUrl}`);
+    res.status(200).json({
+      success: true,
+      message: 'Password reset link generated. Use the link below to set a new password (valid for 1 hour).',
+      resetUrl,
+      deliveryMode: 'direct',
+    });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    res.status(500).json({ success: false, message: 'Unable to process password reset request.' });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+
+    if (!token || typeof token !== 'string') {
+      res.status(400).json({ success: false, message: 'Invalid or missing reset token.' });
+      return;
+    }
+
+    if (!password || typeof password !== 'string' || password.length < 6) {
+      res.status(400).json({ success: false, message: 'New password must be at least 6 characters long.' });
+      return;
+    }
+
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      res.status(400).json({
+        success: false,
+        message: 'This password reset link is invalid or has expired. Please request a new one.',
+      });
+      return;
+    }
+
+    user.password = password;
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Your password has been reset successfully! You can now sign in.',
+    });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({ success: false, message: 'Failed to reset password.' });
   }
 };

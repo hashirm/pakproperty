@@ -10,9 +10,21 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const persistToken = (newToken, rememberMe = true) => {
+    if (rememberMe) {
+      localStorage.setItem('pakproperty_token', newToken);
+      sessionStorage.removeItem('pakproperty_token');
+    } else {
+      sessionStorage.setItem('pakproperty_token', newToken);
+      localStorage.removeItem('pakproperty_token');
+    }
+  };
+
   const refreshUser = async () => {
     try {
-      const savedToken = localStorage.getItem('pakproperty_token');
+      const savedToken =
+        localStorage.getItem('pakproperty_token') ||
+        sessionStorage.getItem('pakproperty_token');
       if (savedToken) {
         setToken(savedToken);
         const res = await api.auth.getMe();
@@ -34,10 +46,10 @@ export const AuthProvider = ({ children }) => {
     refreshUser();
   }, []);
 
-  const login = async (email, password, turnstileToken) => {
-    const res = await api.auth.login({ email, password, turnstileToken });
+  const login = async (email, password, turnstileToken, rememberMe = true) => {
+    const res = await api.auth.login({ email, password, turnstileToken, rememberMe });
     if (res.success && res.token && res.user) {
-      localStorage.setItem('pakproperty_token', res.token);
+      persistToken(res.token, rememberMe);
       setToken(res.token);
       setUser(res.user);
     } else {
@@ -46,9 +58,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const googleLogin = async (credential, options = {}) => {
-    const res = await api.auth.googleLogin({ credential, ...options });
+    const rememberMe = options.rememberMe !== undefined ? options.rememberMe : true;
+    const res = await api.auth.googleLogin({ credential, ...options, rememberMe });
     if (res.success && res.token && res.user) {
-      localStorage.setItem('pakproperty_token', res.token);
+      persistToken(res.token, rememberMe);
       setToken(res.token);
       setUser(res.user);
     } else {
@@ -59,7 +72,7 @@ export const AuthProvider = ({ children }) => {
   const register = async (userData) => {
     const res = await api.auth.register(userData);
     if (res.success && res.token && res.user) {
-      localStorage.setItem('pakproperty_token', res.token);
+      persistToken(res.token, true);
       setToken(res.token);
       setUser(res.user);
     } else {
@@ -69,6 +82,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     localStorage.removeItem('pakproperty_token');
+    sessionStorage.removeItem('pakproperty_token');
     setToken(null);
     setUser(null);
   };

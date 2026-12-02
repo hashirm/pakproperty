@@ -3,7 +3,7 @@ import { User } from '../models/User.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'pakproperty_super_secret_jwt_key_2026';
 
-export const generateToken = (user) => {
+export const generateToken = (user, rememberMe = true) => {
   return jwt.sign(
     {
       id: user._id,
@@ -11,7 +11,7 @@ export const generateToken = (user) => {
       role: user.role,
     },
     JWT_SECRET,
-    { expiresIn: '30d' }
+    { expiresIn: rememberMe ? '30d' : '1d' }
   );
 };
 
