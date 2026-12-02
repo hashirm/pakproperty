@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 
-const CLOUDFLARE_TEST_SITE_KEY = '1x00000000000000000000AA';
+const DEFAULT_TURNSTILE_SITE_KEY = '0x4AAAAAAGcLgrxU_nkKa88T';
 const TURNSTILE_SCRIPT_ID = 'cf-turnstile-script';
 
 export function TurnstileWidget({ onVerify, onExpire, resetKey = 0 }) {
@@ -14,7 +14,7 @@ export function TurnstileWidget({ onVerify, onExpire, resetKey = 0 }) {
   onVerifyRef.current = onVerify;
   onExpireRef.current = onExpire;
 
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || CLOUDFLARE_TEST_SITE_KEY;
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || DEFAULT_TURNSTILE_SITE_KEY;
 
   useEffect(() => {
     let isMounted = true;
