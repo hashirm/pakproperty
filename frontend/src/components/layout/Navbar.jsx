@@ -23,7 +23,7 @@ import {
 export const Navbar = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, unreadInquiriesCount } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [buyDropdownOpen, setBuyDropdownOpen] = useState(false);
@@ -203,8 +203,16 @@ export const Navbar = () => {
               <div className="relative">
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 p-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition"
+                  className="relative flex items-center gap-2 p-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition"
                 >
+                  {unreadInquiriesCount > 0 && (
+                    <span
+                      title={`${unreadInquiriesCount} unread ${unreadInquiriesCount === 1 ? 'inquiry' : 'inquiries'}`}
+                      className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white shadow-sm"
+                    >
+                      {unreadInquiriesCount > 99 ? '99+' : unreadInquiriesCount}
+                    </span>
+                  )}
                   <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
                     {user.avatar ? (
                       <img
@@ -264,10 +272,19 @@ export const Navbar = () => {
                     <Link
                       href="/dashboard/inquiries"
                       onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
+                      className="flex items-center justify-between gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
                     >
-                      <MessageSquare className="w-4 h-4" />
-                      Received Inquiries
+                      <span className="flex items-center gap-2.5">
+                        <span className="relative inline-flex">
+                          <MessageSquare className="w-4 h-4" />
+                        </span>
+                        Received Inquiries
+                      </span>
+                      {unreadInquiriesCount > 0 && (
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shadow-xs">
+                          {unreadInquiriesCount > 99 ? '99+' : unreadInquiriesCount}
+                        </span>
+                      )}
                     </Link>
 
                     {user.role === 'admin' && (

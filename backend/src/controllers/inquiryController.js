@@ -103,3 +103,39 @@ export const updateInquiryStatus = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+export const getUnreadInquiryCount = async (req, res) => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ success: false, message: 'Not authenticated.' });
+      return;
+    }
+
+    const count = await Inquiry.countDocuments({
+      recipient: req.user._id,
+      status: 'pending',
+    });
+
+    res.status(200).json({ success: true, count });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const markInquiriesRead = async (req, res) => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ success: false, message: 'Not authenticated.' });
+      return;
+    }
+
+    await Inquiry.updateMany(
+      { recipient: req.user._id, status: 'pending' },
+      { $set: { status: 'read' } }
+    );
+
+    res.status(200).json({ success: true, message: 'All received inquiries marked as read.', count: 0 });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

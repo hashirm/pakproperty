@@ -153,6 +153,8 @@ export const api = {
         body: JSON.stringify(data),
       }),
     getMyInquiries: () => fetchAPI('/inquiries/my-inquiries'),
+    getUnreadCount: () => fetchAPI('/inquiries/unread-count'),
+    markAllRead: () => fetchAPI('/inquiries/mark-read', { method: 'PATCH' }),
   },
 
   favorites: {

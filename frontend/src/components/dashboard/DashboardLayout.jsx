@@ -23,7 +23,7 @@ import {
 export const DashboardLayout = ({ children }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, logout, unreadInquiriesCount } = useAuth();
 
   const handleLogout = () => {
     logout();
@@ -182,7 +182,14 @@ export const DashboardLayout = ({ children }) => {
                       <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-emerald-600' : 'text-slate-400'}`} />
                       <span>{item.label}</span>
                     </div>
-                    {isActive && <ChevronRight className="w-3.5 h-3.5 text-emerald-600" />}
+                    <div className="flex items-center gap-1.5">
+                      {item.href === '/dashboard/inquiries' && unreadInquiriesCount > 0 && (
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center">
+                          {unreadInquiriesCount > 99 ? '99+' : unreadInquiriesCount}
+                        </span>
+                      )}
+                      {isActive && <ChevronRight className="w-3.5 h-3.5 text-emerald-600" />}
+                    </div>
                   </Link>
                 );
               })}

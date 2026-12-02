@@ -9,6 +9,7 @@
   }
 
   body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     color: #1e293b;
     background-color: #f8fafc;
     font-feature-settings: "rlig" 1, "calt" 1;

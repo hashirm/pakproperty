@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import {
   MessageSquare,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 
 export default function InquiriesPage() {
+  const { markInquiriesAsRead } = useAuth();
   const [activeTab, setActiveTab] = useState('received');
   const [receivedInquiries, setReceivedInquiries] = useState([]);
   const [sentInquiries, setSentInquiries] = useState([]);
@@ -26,6 +28,8 @@ export default function InquiriesPage() {
         if (res.success && res.data) {
           setReceivedInquiries(res.data.received || []);
           setSentInquiries(res.data.sent || []);
+          // Mark received inquiries as read once viewed so notification badges disappear
+          markInquiriesAsRead();
         }
       } catch (err) {
         console.error('Error fetching inquiries:', err);

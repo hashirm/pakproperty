@@ -2,11 +2,12 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { PriceRangePopover } from '@/components/home/PriceRangePopover';
+import { LocationAutocomplete } from '@/components/home/LocationAutocomplete';
 import {
   Search,
   MapPin,
   ChevronDown,
-  SlidersHorizontal,
   ShieldCheck,
   Building2,
   Users,
@@ -49,24 +50,13 @@ const PROPERTY_TYPES = [
   { label: 'Building / Plaza', value: 'building' },
 ];
 
-const PRICE_OPTIONS_SALE = [
-  { label: 'Any Price', value: '' },
-  { label: 'PKR 25 Lakh', value: '2500000' },
-  { label: 'PKR 50 Lakh', value: '5000000' },
-  { label: 'PKR 1 Crore', value: '10000000' },
-  { label: 'PKR 2 Crore', value: '20000000' },
-  { label: 'PKR 3 Crore', value: '30000000' },
-  { label: 'PKR 5 Crore', value: '50000000' },
-  { label: 'PKR 10 Crore', value: '100000000' },
-];
-
-const PRICE_OPTIONS_RENT = [
-  { label: 'Any Rent', value: '' },
-  { label: 'PKR 25,000 / mo', value: '25000' },
-  { label: 'PKR 50,000 / mo', value: '50000' },
-  { label: 'PKR 1 Lakh / mo', value: '100000' },
-  { label: 'PKR 2 Lakh / mo', value: '200000' },
-  { label: 'PKR 3 Lakh / mo', value: '300000' },
+const AREA_OPTIONS = [
+  { label: 'Area (Marla)', value: '' },
+  { label: '5 Marla', value: '5 Marla' },
+  { label: '7 Marla', value: '7 Marla' },
+  { label: '10 Marla', value: '10 Marla' },
+  { label: '1 Kanal', value: '1 Kanal' },
+  { label: '2 Kanal', value: '2 Kanal' },
 ];
 
 export const HeroSearch = () => {
@@ -77,8 +67,14 @@ export const HeroSearch = () => {
   const [propertyType, setPropertyType] = useState('');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
+  const [areaSizeFilter, setAreaSizeFilter] = useState('');
   const [bedrooms, setBedrooms] = useState('');
-  const [showMoreFilters, setShowMoreFilters] = useState(false);
+
+  const handlePurposeChange = (nextPurpose) => {
+    setPurpose(nextPurpose);
+    setMinPrice('');
+    setMaxPrice('');
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -92,7 +88,8 @@ export const HeroSearch = () => {
     const params = new URLSearchParams();
 
     if (city) params.append('city', city);
-    if (locationQuery) params.append('search', locationQuery);
+    const combinedSearch = [locationQuery, areaSizeFilter].filter(Boolean).join(' ');
+    if (combinedSearch) params.append('search', combinedSearch);
     if (propertyType) params.append('propertyType', propertyType);
     if (minPrice) params.append('minPrice', minPrice);
     if (maxPrice) params.append('maxPrice', maxPrice);
@@ -102,22 +99,23 @@ export const HeroSearch = () => {
     router.push(`${basePath}${queryString ? `?${queryString}` : ''}`);
   };
 
-  const currentPriceOptions = purpose === 'rent' ? PRICE_OPTIONS_RENT : PRICE_OPTIONS_SALE;
   const quickAreas = POPULAR_AREAS[city] || ['DHA', 'Bahria Town', 'Main Boulevard'];
 
   return (
-    <section className="relative bg-slate-950 py-14 sm:py-20 lg:py-24 overflow-hidden">
-      {/* Architectural Hero Background Image (Graana-inspired) */}
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-30 scale-105"
-        style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80')",
-        }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/80 to-slate-950/95" />
+    <section className="relative bg-slate-950 py-14 sm:py-20 lg:py-24">
+      {/* Architectural Hero Background Image (isolated overflow-hidden so popovers never clip) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-30 scale-105"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80')",
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/80 to-slate-950/95" />
+      </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero Headline */}
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
           <div className="inline-flex items-center gap-2 bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-full mb-5 backdrop-blur-md">
@@ -136,9 +134,9 @@ export const HeroSearch = () => {
           </p>
         </div>
 
-        {/* Zameen + Graana Hybrid Search Box */}
+        {/* Clean 2-Row Search Card with Integrated Price Range Popover */}
         <div className="max-w-5xl mx-auto">
-          {/* Segmented Purpose Tabs */}
+          {/* Purpose Tabs */}
           <div className="flex justify-center sm:justify-start gap-2 mb-3">
             {[
               { id: 'sale', label: 'BUY' },
@@ -148,8 +146,8 @@ export const HeroSearch = () => {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setPurpose(tab.id)}
-                className={`px-6 py-2.5 rounded-t-2xl sm:rounded-xl text-xs sm:text-sm font-black tracking-wide transition-all ${
+                onClick={() => handlePurposeChange(tab.id)}
+                className={`px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black tracking-wide transition-all ${
                   purpose === tab.id
                     ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
                     : 'bg-white/10 text-slate-200 hover:bg-white/20 backdrop-blur-md border border-white/10'
@@ -161,47 +159,37 @@ export const HeroSearch = () => {
           </div>
 
           {/* Search Card */}
-          <div className="bg-white rounded-3xl shadow-2xl shadow-slate-950/50 p-4 sm:p-6 border border-white/20">
-            <form onSubmit={handleSearch} className="space-y-4">
-              {/* Primary Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-                <div className="lg:col-span-3">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                    City
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={city}
-                      onChange={(e) => {
-                        setCity(e.target.value);
-                        setLocationQuery('');
-                      }}
-                      className="w-full pl-3.5 pr-9 py-3.5 text-sm font-bold text-slate-900 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none appearance-none transition"
-                    >
-                      {PAK_CITIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
+          <div className="bg-white rounded-3xl shadow-2xl shadow-slate-950/50 p-4 sm:p-5 border border-white/20">
+            <form onSubmit={handleSearch} className="space-y-3">
+              {/* Row 1: City + Location Search + Search Button */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+                <div className="lg:col-span-3 relative">
+                  <MapPin className="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <select
+                    value={city}
+                    onChange={(e) => {
+                      setCity(e.target.value);
+                      setLocationQuery('');
+                    }}
+                    aria-label="Select City"
+                    className="w-full pl-9 pr-9 py-3.5 text-sm font-bold text-slate-900 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none appearance-none transition"
+                  >
+                    {PAK_CITIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}, PK
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
                 <div className="lg:col-span-6">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                    Location / Society / Sector
-                  </label>
-                  <div className="relative">
-                    <MapPin className="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={locationQuery}
-                      onChange={(e) => setLocationQuery(e.target.value)}
-                      placeholder={`Search areas in ${city} (e.g. ${quickAreas[0]}, ${quickAreas[1]}...)`}
-                      className="w-full pl-10 pr-4 py-3.5 text-sm font-medium text-slate-900 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none placeholder:text-slate-400 transition"
-                    />
-                  </div>
+                  <LocationAutocomplete
+                    city={city}
+                    value={locationQuery}
+                    onChange={setLocationQuery}
+                    placeholder={`Search Location in ${city} (e.g. ${quickAreas[0]}, ${quickAreas[1]})`}
+                  />
                 </div>
 
                 <div className="lg:col-span-3 sm:col-span-2">
@@ -210,57 +198,21 @@ export const HeroSearch = () => {
                     className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-600/30 transition transform active:scale-[0.98]"
                   >
                     <Search className="w-4 h-4" />
-                    <span>FIND</span>
+                    <span>Search Properties</span>
                   </button>
                 </div>
               </div>
 
-              {/* Popular Society Quick Chips + More Filters Toggle */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-bold text-slate-400 mr-1">Popular in {city}:</span>
-                  {quickAreas.map((areaName) => (
-                    <button
-                      key={areaName}
-                      type="button"
-                      onClick={() => setLocationQuery(areaName)}
-                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition ${
-                        locationQuery === areaName
-                          ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
-                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-emerald-300 hover:text-emerald-700'
-                      }`}
-                    >
-                      {areaName}
-                    </button>
-                  ))}
-                </div>
-
-                {purpose !== 'projects' && (
-                  <button
-                    type="button"
-                    onClick={() => setShowMoreFilters((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition"
-                  >
-                    <SlidersHorizontal className="w-3.5 h-3.5" />
-                    <span>{showMoreFilters ? 'Less Options' : 'More Options'}</span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform ${showMoreFilters ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                )}
-              </div>
-
-              {/* Expandable Advanced Filters (Zameen-style) */}
-              {showMoreFilters && purpose !== 'projects' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-                      Property Type
-                    </label>
+              {/* Row 2: Property Type + Single Price (PKR) Popover + Area (Marla) + Beds */}
+              {purpose !== 'projects' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {/* Property Type */}
+                  <div className="relative">
                     <select
                       value={propertyType}
                       onChange={(e) => setPropertyType(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      aria-label="Property Type"
+                      className="w-full pl-3.5 pr-9 py-3 text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none appearance-none transition"
                     >
                       {PROPERTY_TYPES.map((pt) => (
                         <option key={pt.value} value={pt.value}>
@@ -268,61 +220,75 @@ export const HeroSearch = () => {
                         </option>
                       ))}
                     </select>
+                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-                      Min Price (PKR)
-                    </label>
+                  {/* Single Price (PKR) Popover with Histogram Slider & Quick Picks */}
+                  <PriceRangePopover
+                    purpose={purpose}
+                    minPrice={minPrice}
+                    maxPrice={maxPrice}
+                    onChange={(nextMin, nextMax) => {
+                      setMinPrice(nextMin);
+                      setMaxPrice(nextMax);
+                    }}
+                  />
+
+                  {/* Area (Marla) */}
+                  <div className="relative">
                     <select
-                      value={minPrice}
-                      onChange={(e) => setMinPrice(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      value={areaSizeFilter}
+                      onChange={(e) => setAreaSizeFilter(e.target.value)}
+                      aria-label="Area Size"
+                      className="w-full pl-3.5 pr-9 py-3 text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none appearance-none transition"
                     >
-                      {currentPriceOptions.map((opt) => (
+                      {AREA_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}
                         </option>
                       ))}
                     </select>
+                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-                      Max Price (PKR)
-                    </label>
-                    <select
-                      value={maxPrice}
-                      onChange={(e) => setMaxPrice(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                    >
-                      {currentPriceOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.value ? opt.label : 'Any Max Price'}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-                      Bedrooms
-                    </label>
+                  {/* Beds */}
+                  <div className="relative">
                     <select
                       value={bedrooms}
                       onChange={(e) => setBedrooms(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      aria-label="Bedrooms"
+                      className="w-full pl-3.5 pr-9 py-3 text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none appearance-none transition"
                     >
-                      <option value="">Any Bedrooms</option>
+                      <option value="">Beds</option>
                       <option value="1">1+ Bed</option>
                       <option value="2">2+ Beds</option>
                       <option value="3">3+ Beds</option>
                       <option value="4">4+ Beds</option>
                       <option value="5">5+ Beds</option>
                     </select>
+                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
                 </div>
               )}
+
+              {/* Popular Society Quick Chips */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                <span className="text-[11px] font-bold text-slate-400 mr-1">Popular in {city}:</span>
+                {quickAreas.map((areaName) => (
+                  <button
+                    key={areaName}
+                    type="button"
+                    onClick={() => setLocationQuery(areaName)}
+                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition ${
+                      locationQuery === areaName
+                        ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
+                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-emerald-300 hover:text-emerald-700'
+                    }`}
+                  >
+                    {areaName}
+                  </button>
+                ))}
+              </div>
             </form>
           </div>
         </div>
