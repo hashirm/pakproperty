@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { Lock, Mail, User, Phone, Briefcase, Loader2 } from 'lucide-react';
+import { Lock, Mail, User, Phone, Briefcase, Loader2, CheckCircle2, Circle, Eye, EyeOff } from 'lucide-react';
 import { BrandMark } from '@/components/layout/BrandLogo';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { toast } from 'sonner';
@@ -25,11 +25,27 @@ export default function RegisterPage() {
   const [experienceYears, setExperienceYears] = useState('5');
 
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const passwordRules = [
+    { label: 'At least 8 characters', met: password.length >= 8 },
+    { label: '1 uppercase letter (A-Z)', met: /[A-Z]/.test(password) },
+    { label: '1 number (0-9)', met: /[0-9]/.test(password) },
+    { label: '1 special character (!@#$...)', met: /[^A-Za-z0-9]/.test(password) },
+  ];
+  const isPasswordValid = passwordRules.every((rule) => rule.met);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name || !email || !password || !phone) {
       toast.error('Please fill in all required fields.');
+      return;
+    }
+
+    if (!isPasswordValid) {
+      toast.error(
+        'Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character.'
+      );
       return;
     }
 
@@ -204,14 +220,41 @@ export default function RegisterPage() {
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 6 characters"
+                placeholder="Min 8 chars, 1 uppercase, 1 number, 1 symbol"
                 required
-                minLength={6}
-                className="w-full pl-10 pr-4 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                minLength={8}
+                className="w-full pl-10 pr-10 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+
+            {/* Live Password Requirements Checklist */}
+            <div className="mt-2 grid grid-cols-2 gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              {passwordRules.map((rule) => (
+                <div
+                  key={rule.label}
+                  className={`flex items-center gap-1.5 text-[11px] font-semibold transition ${
+                    rule.met ? 'text-emerald-700' : 'text-slate-400'
+                  }`}
+                >
+                  {rule.met ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  ) : (
+                    <Circle className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                  )}
+                  <span>{rule.label}</span>
+                </div>
+              ))}
             </div>
           </div>
 

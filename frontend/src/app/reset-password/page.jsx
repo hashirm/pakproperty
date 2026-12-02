@@ -26,8 +26,15 @@ function ResetPasswordForm() {
       return;
     }
 
-    if (password.length < 6) {
-      toast.error('Password must be at least 6 characters long.');
+    if (
+      password.length < 8 ||
+      !/[A-Z]/.test(password) ||
+      !/[0-9]/.test(password) ||
+      !/[^A-Za-z0-9]/.test(password)
+    ) {
+      toast.error(
+        'Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character.'
+      );
       return;
     }
 

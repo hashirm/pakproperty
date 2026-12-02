@@ -4,12 +4,37 @@ import { Agent } from '../models/Agent.js';
 import { generateToken } from '../middleware/auth.js';
 import { verifyTurnstileToken } from '../utils/turnstile.js';
 
+const validateStrongPassword = (password) => {
+  if (!password || typeof password !== 'string') {
+    return 'Password is required.';
+  }
+  if (password.length < 8) {
+    return 'Password must be at least 8 characters long.';
+  }
+  if (!/[A-Z]/.test(password)) {
+    return 'Password must include at least 1 uppercase letter.';
+  }
+  if (!/[0-9]/.test(password)) {
+    return 'Password must include at least 1 number.';
+  }
+  if (!/[^A-Za-z0-9]/.test(password)) {
+    return 'Password must include at least 1 special character.';
+  }
+  return null;
+};
+
 export const register = async (req, res) => {
   try {
     const { name, email, password, phone, whatsapp, role, agencyName, city, experienceYears } = req.body;
 
     if (!name || !email || !password || !phone) {
       res.status(400).json({ success: false, message: 'Please provide name, email, password, and phone number.' });
+      return;
+    }
+
+    const passwordError = validateStrongPassword(password);
+    if (passwordError) {
+      res.status(400).json({ success: false, message: passwordError });
       return;
     }
 
@@ -457,8 +482,9 @@ export const resetPassword = async (req, res) => {
       return;
     }
 
-    if (!password || typeof password !== 'string' || password.length < 6) {
-      res.status(400).json({ success: false, message: 'New password must be at least 6 characters long.' });
+    const passwordError = validateStrongPassword(password);
+    if (passwordError) {
+      res.status(400).json({ success: false, message: passwordError });
       return;
     }
 
