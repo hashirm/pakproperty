@@ -26,7 +26,7 @@ const CATEGORY_CARDS = [
         { label: 'Upper', sub: 'Portions', href: '/properties-for-rent?propertyType=upper_portion' },
         { label: 'Lower', sub: 'Portions', href: '/properties-for-rent?propertyType=lower_portion' },
         { label: 'Farm', sub: 'Houses', href: '/properties-for-sale?propertyType=farm_house' },
-        { label: 'Penthouses', sub: 'Luxury', href: '/properties-for-sale?propertyType=penthouse' },
+        { label: 'Rooms', sub: 'For Rent', href: '/properties-for-rent?propertyType=room' },
       ],
     },
   },

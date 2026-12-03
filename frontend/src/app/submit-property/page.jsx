@@ -368,6 +368,7 @@ export default function SubmitPropertyPage() {
                     <option value="lower_portion">Lower Portion</option>
                     <option value="farm_house">Farm House</option>
                     <option value="penthouse">Penthouse</option>
+                    <option value="room">Room</option>
                   </>
                 )}
                 {category === 'plot' && (

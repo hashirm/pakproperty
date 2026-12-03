@@ -18,7 +18,7 @@ STRICT SCOPE RULES (MUST FOLLOW AT ALL TIMES):
 
 const DOMAIN_KEYWORDS = [
   'landmarkpk', 'landmark', 'property', 'properties', 'real estate', 'house', 'houses', 'home', 'homes',
-  'flat', 'flats', 'apartment', 'apartments', 'plot', 'plots', 'land', 'commercial', 'office',
+  'flat', 'flats', 'apartment', 'apartments', 'room', 'rooms', 'plot', 'plots', 'land', 'commercial', 'office',
   'shop', 'plaza', 'portion', 'penthouse', 'farmhouse', 'buy', 'rent', 'sell', 'sale', 'lease',
   'price', 'pkr', 'lakh', 'crore', 'marla', 'kanal', 'sqft', 'sqyard', 'bed', 'bedroom',
   'bath', 'bathroom', 'islamabad', 'lahore', 'karachi', 'rawalpindi', 'peshawar', 'faisalabad',
@@ -46,9 +46,10 @@ function extractSearchCriteria(text) {
   let propertyType = null;
   if (/\b(plot|plots|land|file)\b/.test(lower)) category = 'plot';
   else if (/\b(commercial|office|shop|warehouse|plaza)\b/.test(lower)) category = 'commercial';
-  else if (/\b(house|home|flat|apartment|portion|penthouse|villa|bungalow)\b/.test(lower)) category = 'home';
+  else if (/\b(house|home|flat|apartment|portion|penthouse|villa|bungalow|room|rooms)\b/.test(lower)) category = 'home';
 
   if (/\b(flat|apartment)\b/.test(lower)) propertyType = 'flat';
+  else if (/\b(room|rooms)\b/.test(lower)) propertyType = 'room';
   else if (/\b(house|home|bungalow|villa)\b/.test(lower)) propertyType = 'house';
 
   const bedMatch = lower.match(/(\d+)\s*(?:bed|bedroom|bedrooms|bhk)/);

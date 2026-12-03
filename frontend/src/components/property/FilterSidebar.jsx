@@ -30,6 +30,7 @@ const PROPERTY_TYPES = {
     { label: 'Flat / Apartment', value: 'flat' },
     { label: 'Upper Portion', value: 'upper_portion' },
     { label: 'Lower Portion', value: 'lower_portion' },
+    { label: 'Room', value: 'room' },
     { label: 'Farm House', value: 'farm_house' },
     { label: 'Penthouse', value: 'penthouse' },
   ],

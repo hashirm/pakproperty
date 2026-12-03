@@ -43,6 +43,7 @@ const PROPERTY_TYPES = [
   { label: 'Upper Portion', value: 'upper_portion' },
   { label: 'Lower Portion', value: 'lower_portion' },
   { label: 'Farm House', value: 'farm_house' },
+  { label: 'Room', value: 'room' },
   { label: 'Residential Plot', value: 'residential_plot' },
   { label: 'Commercial Plot', value: 'commercial_plot' },
   { label: 'Commercial Office', value: 'office' },
