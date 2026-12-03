@@ -53,19 +53,23 @@ export const LeafletMap = ({
           const propIcon = L.divIcon({
             className: 'price-pin',
             html: `<div style="
+              display: inline-block;
+              width: max-content;
+              transform: translate(-50%, -50%);
               background-color: ${prop.purpose === 'sale' ? '#059669' : '#2563eb'};
               color: white;
-              padding: 4px 8px;
+              padding: 5px 10px;
               border-radius: 8px;
               font-weight: 800;
               font-size: 11px;
+              line-height: 1.2;
               box-shadow: 0 4px 10px rgba(0,0,0,0.3);
               border: 2px solid white;
               white-space: nowrap;
               cursor: pointer;
             ">${priceLabel}</div>`,
-            iconSize: [90, 30],
-            iconAnchor: [45, 15],
+            iconSize: null,
+            iconAnchor: [0, 0],
           });
 
           const marker = L.marker(
